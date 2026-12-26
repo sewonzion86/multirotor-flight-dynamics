@@ -1,4 +1,3 @@
-"""Checks of the model. Run with: python -m unittest -v"""
 import unittest
 import numpy as np
 import multirotor as m

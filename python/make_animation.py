@@ -1,4 +1,3 @@
-"""Draw the flight to a point as an animation.  python make_animation.py"""
 import glob
 import io
 import os
@@ -39,7 +38,7 @@ for k in np.unique(np.append(np.arange(0, len(T), 40), len(T) - 1)):
     R, p = m.rotation(*X[k, 3:6]), X[k, :3]
     earth = lambda b: (p[:, None] + R @ b) * np.array([[1], [1], [-1]])
     for i in range(4):
-        w, L = np.pi / 2 * i, 2 * m.ARM                       # drawn at twice its real size
+        w, L = np.pi / 2 * i, 2 * m.ARM
         c = np.array([np.cos(w), np.sin(w), 0]) * L
         a.plot(*earth(np.array([[0, 0, 0], c]).T), color=INK, lw=2.4)
         a.plot(*earth(np.array([c[0] + .17 * np.cos(ring), c[1] + .17 * np.sin(ring), 0 * ring - .02])), color=HEAT((F[k, i] - .9) / .9), lw=2.2)

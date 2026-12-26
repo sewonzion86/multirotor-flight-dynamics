@@ -1,23 +1,14 @@
-"""Six-degree-of-freedom model of a quadcopter and a hexacopter.
-
-Sewon Zion S, December 2026
-
-An independent check of the Simulink models. The rigid body is fully nonlinear and
-the control loop is closed through the motors: controller -> mixer -> motor limits
--> thrust and moments -> body. SI units; earth axes north, east, down.
-"""
 import numpy as np
 
 G = 9.81
-M, ARM = 0.468, 0.225                                # kg, m
-INERTIA = np.array([4.856e-3, 4.856e-3, 8.801e-3])   # kg m2
-KT, KQ = 2.98e-6, 1.14e-7                            # thrust and reaction torque per speed squared
-T_MAX = 3.0                                          # N per motor, assumed limit
+M, ARM = 0.468, 0.225
+INERTIA = np.array([4.856e-3, 4.856e-3, 8.801e-3])
+KT, KQ = 2.98e-6, 1.14e-7
+T_MAX = 3.0
 
 
 def allocation(n):
-    """Matrix from motor thrusts to [T, Mx, My, Mz] for n evenly spaced motors, first one in front."""
-    a = 2 * np.pi * np.arange(n) / n                 # clockwise from the front, seen from above
+    a = 2 * np.pi * np.arange(n) / n
     spin = -(-1.0) ** np.arange(n)
     return np.array([np.ones(n), -ARM * np.sin(a), ARM * np.cos(a), spin * KQ / KT])
 
@@ -30,7 +21,6 @@ def rotation(phi, theta, psi):
 
 
 def derivatives(x, thrust, moments):
-    """State: position (3), Euler angles (3), body velocity (3), body rates (3)."""
     phi, theta, psi = x[3:6]
     v, w = x[6:9], x[9:12]
     R = rotation(phi, theta, psi)
@@ -42,23 +32,17 @@ def derivatives(x, thrust, moments):
     return np.concatenate([R @ v, euler, acc, rate])
 
 
-# proportional and derivative gains of the improved controller: height, roll, pitch, yaw
 GAINS = np.array([[4.5, 2.6], [1.10, 0.115], [1.10, 0.115], [0.30, 0.090]])
 
 
 def simulate(n_motors=4, command=(1.0, 0.1, 0.1, 0.2), t_step=1.0, t_end=10.0, dt=0.002, smooth=0.12, goto=None):
-    """Step in height (m, up), roll, pitch and yaw (rad). Returns time, states and motor thrusts.
-
-    smooth  time constant of the command filter (s)
-    goto    (x, y) in m: an outer position loop sets roll and pitch and flies there
-    """
     B = allocation(n_motors)
-    B_inv = np.linalg.pinv(B)                        # least-norm mixer
+    B_inv = np.linalg.pinv(B)
     x, ref = np.zeros(12), np.zeros(4)
     T, X, F = np.arange(0, t_end, dt), [], []
     for t in T:
         target = np.array(command) * (t >= t_step)
-        if goto is not None:                         # position error -> wanted acceleration -> tilt
+        if goto is not None:
             ve = rotation(*x[3:6]) @ x[6:9]
             aim = np.array(goto) * (t >= t_step)
             ax, ay = 1.0 * (aim - x[:2]) - 1.8 * ve[:2]
@@ -67,7 +51,7 @@ def simulate(n_motors=4, command=(1.0, 0.1, 0.1, 0.2), t_step=1.0, t_end=10.0, d
         ref += (target - ref) * dt / smooth
         height, climb = -x[2], -(rotation(*x[3:6]) @ x[6:9])[2]
         y, rate = np.array([height, *x[3:6]]), np.array([climb, *x[9:12]])
-        u = GAINS[:, 0] * (ref - y) - GAINS[:, 1] * rate   # derivative acts on the measurement
+        u = GAINS[:, 0] * (ref - y) - GAINS[:, 1] * rate
         u[0] = (u[0] + M * G) / (np.cos(x[3]) * np.cos(x[4]))
         f = np.clip(B_inv @ u, 0, T_MAX)
         out = B @ f
