@@ -5,6 +5,8 @@
 
 A multirotor flies by changing nothing but the speed of its motors. I derived the equations of motion, built them in Simulink with a controller and a motor mixer, and then wrote the whole system a second time in Python to check it.
 
+**[Fly the quadcopter in the browser](https://sewonzion86.github.io/#quad)**
+
 ![Quadcopter flying to a point 3 m north and 2 m east](images/flight_to_a_point.gif)
 
 *The improved controller flies to a point and stops there. The vehicle is drawn at twice its real size.*
