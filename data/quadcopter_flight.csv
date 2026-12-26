@@ -1,4 +1,4 @@
-t_s,x_m,y_m,z_m,roll_rad,pitch_rad,yaw_rad
+t_s,x_m,y_m,height_m,roll_rad,pitch_rad,yaw_rad
 0.00,0,0,0,0,0,0
 0.01,0,0,0,0,0,0
 0.02,0,0,0,0,0,0

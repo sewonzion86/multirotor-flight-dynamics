@@ -24,7 +24,3 @@ jobs:
           path: |
             simulink/*_corrected.slx
             data/*.csv
-      - name: Print the results
-        run: |
-          for f in simulink/*_corrected.slx data/hexa_copter_dof6.csv data/quadcopter_corrected.csv data/hexacopter_corrected.csv data/drone_roll_hover_pitch.csv; do
-            echo "BEGIN $f"; gzip -9 -c "$f" | base64 -w 3000; echo "END $f"; done

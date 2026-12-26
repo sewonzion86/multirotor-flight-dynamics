@@ -36,9 +36,14 @@ for k = 1:size(cases, 1)
     fprintf('  after 10 s  x %.3f m  y %.3f m  height %.3f m\n', s(end, 1:3));
     fprintf('  motor speed at the end %s rad/s\n', sprintf('%.1f ', sqrt(max(f(end, :), 0) / kt)));
     fprintf('  mixer error  thrust %.4f N  roll %.4f Nm  pitch %.4f Nm  yaw %.4f Nm\n', mixer_error);
-    writematrix(round([(0:size(s, 1) - 1)' * 0.01, s], 6, 'significant'), fullfile(root, 'data', [model '.csv']));
     assert(abs(s(end, 3) - 1) < 0.002, 'height');
+    if k == 1
+        stored = readmatrix(fullfile(root, 'data', 'quadcopter_flight.csv'));
+        assert(max(abs(stored(:, 2:7) - s), [], 'all') < 1e-4, 'the flight saved on 5 September 2026');
+    end
     if corrected
+        names = {'t_s', 'x_m', 'y_m', 'height_m', 'roll_rad', 'pitch_rad', 'yaw_rad'};
+        writetable(array2table(round([(0:size(s, 1) - 1)' * 0.01, s], 6, 'significant'), 'VariableNames', names), fullfile(root, 'data', [model '.csv']));
         assert(all(mixer_error < [0.05 0.01 0.01 0.01]), 'mixer');
         assert(abs(s(end, 1) + 39.73) < 0.2 && abs(s(end, 2) - 39.73) < 0.2, 'drift');
     end
